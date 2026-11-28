@@ -36,39 +36,52 @@ module demux1to2 (
 endmodule
 ```
 ## **Testbench Program
-module tb2;
-
-    reg a, b;
-    wire y_and, y_or, y_not;
-
-    // Instantiate the design under test (DUT)
-    basic_gates uut (
-        .a(a),
-        .b(b),
-        .y_and(y_and),
-        .y_or(y_or),
-        .y_not(y_not)
+// gedit tb4.v
+module tb4;
+    reg  A, B, S, D;
+    wire Y;
+    wire Y0, Y1;
+ 
+    // Instantiate the 2:1 Multiplexer
+    mux2to1 mux_uut (
+        .A(A),
+        .B(B),
+        .S(S),
+        .Y(Y)
     );
-
+ 
+    // Instantiate the 1:2 Demultiplexer
+    demux1to2 demux_uut (
+        .D(D),
+        .S(S),
+        .Y0(Y0),
+        .Y1(Y1)
+    );
+ 
     initial begin
         // ---- VCD dump setup ----
-        $dumpfile("basic_gates.vcd");   // name of the VCD file to be generated
-        $dumpvars(0, tb2);               // dump all signals in this testbench hierarchy
-
-        // ---- Apply all 4 input combinations ----
-        $monitor("Time=%0t a=%b b=%b | AND=%b OR=%b NOT(a)=%b", $time, a, b, y_and, y_or, y_not);
-
-        a = 0; b = 0; #10;
-        a = 0; b = 1; #10;
-        a = 1; b = 0; #10;
-        a = 1; b = 1; #10;
-
+        $dumpfile("mux_demux.vcd");   // name of the VCD file to be generated
+        $dumpvars(0, tb4);             // dump all signals in this testbench hierarchy
+ 
+        // ---- Apply all input combinations ----
+        $monitor("Time=%0t S=%b A=%b B=%b Y=%b | D=%b Y0=%b Y1=%b",
+                  $time, S, A, B, Y, D, Y0, Y1);
+ 
+        // MUX select = 0 -> Y should follow A
+        S = 0; A = 0; B = 0; D = 0; #10;
+        S = 0; A = 0; B = 1; D = 1; #10;
+        S = 0; A = 1; B = 0; D = 1; #10;
+        S = 0; A = 1; B = 1; D = 0; #10;
+ 
+        // MUX select = 1 -> Y should follow B
+        S = 1; A = 0; B = 0; D = 0; #10;
+        S = 1; A = 0; B = 1; D = 1; #10;
+        S = 1; A = 1; B = 0; D = 1; #10;
+        S = 1; A = 1; B = 1; D = 0; #10;
+ 
         #10 $finish;
-#10;
     end
-
 endmodule
-
 
 ## Truth Table
 
